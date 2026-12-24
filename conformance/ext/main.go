@@ -81,6 +81,19 @@ func packProblem(m *manifest) string {
 	return ""
 }
 
+// homeWritePath: a home.write folder is relative to the home, with no .. part
+func homeWritePath(x string) bool {
+	if len(x) > 256 || strings.HasPrefix(x, "/") || strings.HasPrefix(x, "~") {
+		return false
+	}
+	for _, part := range strings.Split(x, "/") {
+		if part == ".." {
+			return false
+		}
+	}
+	return true
+}
+
 // whereProblem(m): remote windows: where it runs is workspace (the default) or local, and an
 // extension on this computer may not ask for the host's project or home there
 func whereProblem(m *manifest) string {
@@ -93,6 +106,9 @@ func whereProblem(m *manifest) string {
 		}
 		if m.needs["home"] == "read" {
 			return "where = local cannot go with home in [needs]"
+		}
+		if m.needs["home.write"] != "" {
+			return "where = local cannot go with home.write in [needs]"
 		}
 		return ""
 	}
@@ -1698,6 +1714,12 @@ func main() {
 			ok = len(w) > 0 && len(w) <= 16
 			for _, x := range w {
 				ok = ok && bareName.MatchString(x)
+			}
+		case "home.write": // folders in the home to change: at most 8 of 256 bytes
+			w := strings.Fields(v)
+			ok = len(w) > 0 && len(w) <= 8
+			for _, x := range w {
+				ok = ok && homeWritePath(x)
 			}
 		}
 		if !ok {

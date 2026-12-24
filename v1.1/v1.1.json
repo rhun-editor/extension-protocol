@@ -143,6 +143,11 @@
           ],
           "default": "none"
         },
+        "home.write": {
+          "type": "string",
+          "pattern": "^(?!(.* )?[/~])(?!(.*[ /])?\\.\\.([ /]|$))[^ ]{1,256}( [^ ]{1,256}){0,7}$",
+          "description": "folders inside the home, relative and space separated, that the extension and what it runs may change"
+        },
         "audio": {
           "enum": [
             "no",
